@@ -2,9 +2,6 @@
 // Text is reproduced from saisamsthana.org (the organisation's existing site).
 
 export const site = {
-  name: "Shirdi Sai Samsthana",
-  shortName: "Sai Samsthana",
-  tagline: 'World’s Biggest "7 Feet" Marble Idol of Shri Shirdi Sai Baba',
   established: "2001",
   helpline: "+91 80737 75747",
   helplineTel: "+918073775747",
@@ -106,12 +103,20 @@ export const faqs: { q: string; a: string }[] = [
   },
 ];
 
+// Photo strip on the home and developmental plan pages.
+export const sevaPhotos = [
+  { src: "/images/gallery-1.jpg", caption: "Baba’s Darshan" },
+  { src: "/images/gallery-2.jpg", caption: "Nithya Annadhana" },
+  { src: "/images/gallery-3.jpg", caption: "Feed the Hungry" },
+  { src: "/images/gallery-4.jpg", caption: "Sai Devotees" },
+  { src: "/images/gallery-5.jpg", caption: "Annadhana Every Day" },
+];
+
 // ---------------------------------------------------------------------------
 // HOME
 // ---------------------------------------------------------------------------
 export const home = {
   heroEyebrow: "Jai Sai Ram • Established 2001",
-  heroTitle: 'World’s Biggest "7 Feet" Marble Idol of Shri Shirdi Sai Baba',
   intro: [
     "Sai Samsthana, established in 2001 by Pujya Sri Dr. Gurumurthy Guruji, is a spiritual movement rooted in the grace of Shirdi Sai Baba. With Baba’s blessings, the Samsthana stands as a beacon of devotion, love, and selfless service.",
     "Through Shraddha (faith) and Saburi (patience), our mission is to touch lives with compassion and light — reminding everyone that true worship is service to humanity.",
@@ -329,13 +334,6 @@ export const devPlan = {
         "With the virtue of Shirdi Sai Baba and the margdarshan of Gurumurthy Guruji, we began Sree Sai Maha Vidyadhana in 2015, embracing 8 students and bearing their entire education expenses — uniforms, stationery, books, and school fees. Shri Shirdi Sai Baba always said that Annadhana and Vidyadhana are the simplest paths to attain Mukti. “Drop by drop of water creates a sea” — we humbly request your time and contribution so that every keen child can claim their right to education.",
     },
   ],
-  gallery: [
-    { src: "/images/gallery-1.jpg", caption: "Baba’s Darshan" },
-    { src: "/images/gallery-2.jpg", caption: "Nithya Annadhana" },
-    { src: "/images/gallery-3.jpg", caption: "Feed the Hungry" },
-    { src: "/images/gallery-4.jpg", caption: "Sai Devotees" },
-    { src: "/images/gallery-5.jpg", caption: "Annadhana Every Day" },
-  ],
 };
 
 // ---------------------------------------------------------------------------
@@ -347,6 +345,7 @@ export const policy = {
     "Sai Samsthana Trust is committed to transparency and the responsible stewardship of every contribution made by our devotees.",
   sections: [
     {
+      id: "donations",
       heading: "Donations",
       paras: [
         "All monetary donations made to Sai Samsthana Trust are considered final and non-refundable.",
@@ -355,6 +354,7 @@ export const policy = {
       ],
     },
     {
+      id: "services",
       heading: "Services & Pujas",
       paras: [
         "For scheduled spiritual services, cancellation requests must be submitted at least 25 days before the scheduled date to potentially qualify for a refund. No refunds are typically provided for same-day cancellations.",
@@ -362,12 +362,14 @@ export const policy = {
       ],
     },
     {
+      id: "privacy",
       heading: "Privacy",
       paras: [
         "We respect the privacy of every devotee. Personal information shared with us is used solely to process donations, issue receipts, and communicate about our seva activities. We never sell or share your information with unrelated third parties.",
       ],
     },
     {
+      id: "contact",
       heading: "Policy Updates & Contact",
       paras: [
         "For any questions regarding this policy, please write to us at pr@saisamsthana.org. The organization reserves the right to update this policy at any time, with changes reflected on this website.",

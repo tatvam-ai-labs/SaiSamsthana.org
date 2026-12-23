@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
+import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Container } from "@/components/ui/Container";
@@ -201,27 +201,7 @@ export default function DevelopmentalPlanPage() {
             title="Glimpses of the Mission"
             subtitle="Every plate served and every blessing shared is a prayer fulfilled."
           />
-          <StaggerGroup className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-            {devPlan.gallery.map((g, i) => (
-              <StaggerItem
-                key={g.src}
-                className={i === 0 ? "col-span-2 md:col-span-1" : ""}
-              >
-                <figure className="group relative aspect-square overflow-hidden rounded-2xl shadow-md">
-                  <Image
-                    src={g.src}
-                    alt={g.caption}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 20vw"
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-maroon-900/80 via-transparent to-transparent p-3 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    {g.caption}
-                  </figcaption>
-                </figure>
-              </StaggerItem>
-            ))}
-          </StaggerGroup>
+          <PhotoStrip />
         </Container>
       </section>
 

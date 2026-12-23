@@ -43,7 +43,7 @@ export default function RefundPolicyPage() {
                 const Icon = sectionIcons[i % sectionIcons.length];
                 return (
                   <Reveal key={s.heading} delay={i * 0.05}>
-                    <article className="card-soft relative overflow-hidden rounded-2xl border border-sand/60 bg-white p-7 sm:p-9">
+                    <article id={s.id} className="card-soft relative overflow-hidden rounded-2xl border border-sand/60 bg-white p-7 sm:p-9">
                       <CornerFade />
                       <div className="flex items-start gap-4">
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-saffron-50 text-saffron-600 ring-1 ring-saffron-200">

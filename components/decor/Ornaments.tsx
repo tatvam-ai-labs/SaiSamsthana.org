@@ -95,26 +95,17 @@ export function MandalaRing({
 */
 export function TempleBorder({
   className = "",
-  flip = false,
   patternId = "temple-trim",
 }: {
   className?: string;
-  flip?: boolean;
   patternId?: string;
 }) {
   return (
     <div
       className={`pointer-events-none w-full overflow-hidden leading-[0] ${className}`}
-      style={{ transform: flip ? "rotate(180deg)" : undefined }}
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 96 16"
-        width="100%"
-        height="16"
-        preserveAspectRatio="none"
-        className="block"
-      >
+      <svg width="100%" height="16" className="block">
         <defs>
           <pattern id={patternId} width="16" height="16" patternUnits="userSpaceOnUse">
             <path
@@ -126,7 +117,7 @@ export function TempleBorder({
             <circle cx="8" cy="6" r="1.1" fill="currentColor" />
           </pattern>
         </defs>
-        <rect width="96" height="16" fill={`url(#${patternId})`} />
+        <rect width="100%" height="16" fill={`url(#${patternId})`} />
       </svg>
     </div>
   );

@@ -5,6 +5,7 @@ import "./globals.css";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { BackToTop } from "@/components/site/BackToTop";
+import { MotionPreferences } from "@/components/ui/MotionPreferences";
 import { readSiteUrl } from "@/lib/settings.mjs";
 
 const display = Fraunces({
@@ -44,11 +45,10 @@ const metadata: Metadata = {
     icon: "/images/baba-icon.png",
     apple: "/images/baba-icon.png",
   },
+  // Each page's own title and description are used when it is shared.
   openGraph: {
-    title: "Shirdi Sai Samsthana — Shraddha & Saburi",
-    description:
-      "A spiritual movement rooted in the grace of Shirdi Sai Baba. Build 108 temples, serve Nithya Annadhana, and empower the underprivileged.",
     type: "website",
+    siteName: "Shirdi Sai Samsthana",
     locale: "en_IN",
   },
 };
@@ -56,8 +56,21 @@ const metadata: Metadata = {
 export async function generateMetadata(): Promise<Metadata> {
   await connection(); // read the address per request, not at build
   const { url } = readSiteUrl();
-  // "./" is the address of the page being shown.
-  return url ? { ...metadata, metadataBase: url, alternates: { canonical: "./" } } : metadata;
+  if (!url) return metadata;
+  return {
+    ...metadata,
+    metadataBase: url,
+    alternates: { canonical: "./" }, // the address of the page being shown
+    openGraph: {
+      ...metadata.openGraph,
+      images: {
+        url: "/images/hero-idol.jpg",
+        width: 683,
+        height: 1024,
+        alt: "The 7-feet white marble idol of Shri Shirdi Sai Baba",
+      },
+    },
+  };
 }
 
 export default function RootLayout({
@@ -66,13 +79,20 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${display.variable} ${sans.variable} ${script.variable} antialiased`}
     >
       <body className="flex min-h-screen flex-col bg-cream">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <BackToTop />
+        {/* Sections fade in with JavaScript; without it, show them at once. */}
+        <noscript>
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <MotionPreferences>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <BackToTop />
+        </MotionPreferences>
       </body>
     </html>
   );

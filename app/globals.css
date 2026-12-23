@@ -18,7 +18,7 @@
   --color-saffron-300: #f1a85c;
   --color-saffron-400: #ed8e34;
   --color-saffron-500: #e0700f;
-  --color-saffron-600: #c25a0d;
+  --color-saffron-600: #b3520b;
   --color-saffron-700: #9e470d;
 
   /* Maroon — temple depth */
@@ -36,12 +36,11 @@
 
   /* Sacred green — supporting */
   --color-temple-green: #15795b;
-  --color-temple-green-dark: #0f5b45;
 
   /* Ink */
   --color-ink: #2b211b;
   --color-ink-soft: #6f6055;
-  --color-ink-faint: #9a8d80;
+  --color-ink-faint: #786b5f;
 
   /* Fonts */
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
@@ -49,23 +48,13 @@
   --font-script: var(--font-dancing), "Brush Script MT", cursive;
 
   /* Motion */
-  --animate-marquee: marquee 38s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-spin-slow: spin 28s linear infinite;
-  --animate-pulse-glow: pulseGlow 3.2s ease-in-out infinite;
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-14px); }
-}
-@keyframes pulseGlow {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.06); }
 }
 @keyframes riseIn {
   from { opacity: 0; transform: translateY(28px); }
@@ -79,8 +68,14 @@
 /* ------------------------------------------------------------------ */
 /*  Base                                                               */
 /* ------------------------------------------------------------------ */
+/* Height of the fixed header, so links to a section stop below it. */
 :root {
-  --header-h: 7.5rem;
+  --header-h: 5rem;
+}
+@media (width >= 48rem) {
+  :root {
+    --header-h: 7.5rem;
+  }
 }
 
 * {
@@ -89,7 +84,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: var(--header-h);
   -webkit-text-size-adjust: 100%;
 }
 

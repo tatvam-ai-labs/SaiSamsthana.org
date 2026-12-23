@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useReducedMotion, useInView, type Variants } from "motion/react";
+import { motion, useInView, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 
 type Direction = "up" | "down" | "left" | "right" | "none";
@@ -28,13 +28,12 @@ export function Reveal({
   once?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
   // useInView is more reliable than whileInView in React 19 Strict Mode —
   // it survives the double-mount cycle and fires correctly on first scroll.
   const isInView = useInView(ref, { once, margin: "0px" });
   const { x, y } = offset[direction];
 
-  const hidden = reduce ? { opacity: 0 } : { opacity: 0, x, y };
+  const hidden = { opacity: 0, x, y };
   const visible = { opacity: 1, x: 0, y: 0 };
 
   return (
@@ -91,9 +90,8 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
   return (
-    <motion.div className={className} variants={reduce ? undefined : itemVariants}>
+    <motion.div className={className} variants={itemVariants}>
       {children}
     </motion.div>
   );

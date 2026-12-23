@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -85,7 +84,7 @@ export default function DonatePage() {
                   <p className="relative mt-6 font-display text-4xl font-semibold leading-none text-gradient-saffron">
                     {cause.amount}
                   </p>
-                  <p className="relative mt-1.5 text-sm font-semibold uppercase tracking-wide text-gold-600">
+                  <p className="relative mt-1.5 text-sm font-semibold uppercase tracking-wide text-saffron-600">
                     {cause.unit}
                   </p>
 
@@ -100,7 +99,7 @@ export default function DonatePage() {
                     href={`tel:${site.helplineTel}`}
                     className="relative mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-saffron-500 to-maroon-700 px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-14px_rgba(106,29,32,0.8)] transition-transform hover:-translate-y-0.5"
                   >
-                    <HeartHandshake className="h-4 w-4" /> Donate
+                    <Phone className="h-4 w-4" /> Call to Donate
                   </a>
                 </article>
               </StaggerItem>

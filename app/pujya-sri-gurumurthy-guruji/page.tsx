@@ -52,7 +52,7 @@ export default function GurujiPage() {
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover object-top"
-                  priority
+                  preload
                 />
               </div>
             </div>
@@ -68,9 +68,11 @@ export default function GurujiPage() {
               <p className="mt-5 text-pretty leading-relaxed text-ink-soft">
                 {gurujiPage.lead}
               </p>
-              <p className="mt-4 text-pretty leading-relaxed text-ink-soft">
-                {intro.paras[0]}
-              </p>
+              {intro.paras.map((p) => (
+                <p key={p} className="mt-4 text-pretty leading-relaxed text-ink-soft">
+                  {p}
+                </p>
+              ))}
               <blockquote className="mt-6 rounded-2xl border-l-4 border-saffron-500 bg-saffron-50/70 p-5 font-display text-lg italic leading-relaxed text-maroon-800">
                 “For the goodness of the entire world, sow the seed of Gnana,
                 sermonize Dharma, and carry everyone towards the Satya Marg.”
@@ -171,8 +173,8 @@ export default function GurujiPage() {
                     sizes="(max-width: 768px) 50vw, 25vw"
                     className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-maroon-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <figcaption className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <div className="absolute inset-0 bg-gradient-to-t from-maroon-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
+                  <figcaption className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     <Sparkles className="h-4 w-4 text-gold-300" />
                     {g.alt}
                   </figcaption>

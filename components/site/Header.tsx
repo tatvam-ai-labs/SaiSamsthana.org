@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -14,14 +14,23 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { nav, site } from "@/lib/content";
+import { nav, site, type NavItem } from "@/lib/content";
 import { Om } from "@/components/decor/Ornaments";
+
+const linkColor = (active: boolean) =>
+  active ? "text-saffron-600" : "text-maroon-800 hover:text-saffron-600";
 
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  // The page the mobile menu was opened on, so that going to another page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  const open = openOn === pathname;
+  const close = () => setOpenOn(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -30,23 +39,39 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close mobile menu on route change & lock scroll while open.
+  // While the mobile menu is open: keep the page and the keyboard focus still,
+  // and close it on Escape or when the screen becomes wide enough for the full menu.
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+    if (!open) return;
+    const button = menuButton.current;
+    const wide = window.matchMedia("(width >= 64rem)");
+    const onWide = () => wide.matches && setOpenOn(null);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenOn(null);
+      if (event.key !== "Tab" || !menu.current) return;
+      const items = menu.current.querySelectorAll<HTMLElement>("a, button");
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    document.body.style.overflow = "hidden";
+    menu.current?.querySelector("button")?.focus();
+    wide.addEventListener("change", onWide);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
+      wide.removeEventListener("change", onWide);
+      document.removeEventListener("keydown", onKeyDown);
+      button?.focus({ preventScroll: true });
     };
   }, [open]);
-
-  const isActive = (href: string) => {
-    if (href === "/" || href.startsWith("/#")) return pathname === "/";
-    const path = href.split("#")[0];
-    return pathname.startsWith(path);
-  };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -98,7 +123,7 @@ export function Header() {
                 fill
                 sizes="56px"
                 className="rounded-full object-cover"
-                priority
+                preload
               />
             </span>
             <span className="flex flex-col leading-none">
@@ -112,43 +137,16 @@ export function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             {nav.map((item) =>
               item.children ? (
-                <div key={item.label} className="group/about relative">
-                  <button
-                    className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                      isActive(item.href)
-                        ? "text-saffron-600"
-                        : "text-maroon-800 hover:text-saffron-600"
-                    }`}
-                  >
-                    {item.label}
-                    <ChevronDown className="h-4 w-4 transition-transform duration-300 group-hover/about:rotate-180" />
-                  </button>
-                  <div className="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover/about:visible group-hover/about:opacity-100">
-                    <div className="overflow-hidden rounded-2xl border border-sand/60 bg-white p-2 shadow-[0_24px_50px_-24px_rgba(58,15,17,0.5)]">
-                      {item.children.map((c) => (
-                        <Link
-                          key={c.href}
-                          href={c.href}
-                          className="block rounded-xl px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-saffron-50 hover:text-maroon-800"
-                        >
-                          {c.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <NavDropdown key={item.label} item={item} pathname={pathname} />
               ) : (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    isActive(item.href)
-                      ? "text-saffron-600"
-                      : "text-maroon-800 hover:text-saffron-600"
-                  }`}
+                  aria-current={item.href === pathname ? "page" : undefined}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${linkColor(item.href === pathname)}`}
                 >
                   {item.label}
                 </Link>
@@ -166,9 +164,11 @@ export function Header() {
             </Link>
 
             <button
-              onClick={() => setOpen(true)}
+              ref={menuButton}
+              onClick={() => setOpenOn(pathname)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-maroon-700/20 bg-white/70 text-maroon-800 backdrop-blur lg:hidden"
               aria-label="Open menu"
+              aria-expanded={open}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -180,6 +180,10 @@ export function Header() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menu}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             className="fixed inset-0 z-[60] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -187,9 +191,10 @@ export function Header() {
           >
             <div
               className="absolute inset-0 bg-maroon-900/50 backdrop-blur-sm"
-              onClick={() => setOpen(false)}
+              onClick={close}
             />
             <motion.nav
+              aria-label="Main"
               className="absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-cream shadow-2xl"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
@@ -199,7 +204,7 @@ export function Header() {
               <div className="flex items-center justify-between border-b border-sand/60 px-6 py-4">
                 <span className="font-display text-xl text-maroon-800">Sai Samsthana</span>
                 <button
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-maroon-800 shadow"
                   aria-label="Close menu"
                 >
@@ -213,6 +218,7 @@ export function Header() {
                     <div key={item.label} className="border-b border-sand/50">
                       <button
                         onClick={() => setAboutOpen((v) => !v)}
+                        aria-expanded={aboutOpen}
                         className="flex w-full items-center justify-between px-3 py-3.5 text-left text-base font-semibold text-maroon-800"
                       >
                         {item.label}
@@ -235,6 +241,7 @@ export function Header() {
                                 <Link
                                   key={c.href}
                                   href={c.href}
+                                  onClick={close}
                                   className="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink-soft hover:text-saffron-600"
                                 >
                                   {c.label}
@@ -249,6 +256,7 @@ export function Header() {
                     <Link
                       key={item.label}
                       href={item.href}
+                      onClick={close}
                       className="block border-b border-sand/50 px-3 py-3.5 text-base font-semibold text-maroon-800 hover:text-saffron-600"
                     >
                       {item.label}
@@ -260,6 +268,7 @@ export function Header() {
               <div className="border-t border-sand/60 px-6 py-5">
                 <Link
                   href="/donate"
+                  onClick={close}
                   className="mb-4 flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-saffron-500 to-maroon-700 px-5 py-3 text-sm font-semibold text-white"
                 >
                   <Heart className="h-4 w-4 fill-current" /> Donate Now
@@ -282,5 +291,71 @@ export function Header() {
         )}
       </AnimatePresence>
     </header>
+  );
+}
+
+/** Opens on hover with a mouse, and on click, tap or Enter. */
+function NavDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const active = item.children?.some((c) => c.href === pathname) ?? false;
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+    >
+      <button
+        // With a mouse the menu is already open from hovering, so a click keeps it open.
+        onClick={(e) =>
+          setOpen((v) => !v || (e.nativeEvent as PointerEvent).pointerType === "mouse")
+        }
+        aria-expanded={open}
+        className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${linkColor(active)}`}
+      >
+        {item.label}
+        <ChevronDown
+          className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div
+        className={`absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3 transition-all duration-200 ${
+          open ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden rounded-2xl border border-sand/60 bg-white p-2 shadow-[0_24px_50px_-24px_rgba(58,15,17,0.5)]">
+          {item.children?.map((c) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              onClick={() => setOpen(false)}
+              aria-current={c.href === pathname ? "page" : undefined}
+              className="block rounded-xl px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-saffron-50 hover:text-maroon-800"
+            >
+              {c.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

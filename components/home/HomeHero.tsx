@@ -95,7 +95,7 @@ export function HomeHero() {
               alt="The 7-feet white marble idol of Shri Shirdi Sai Baba, adorned with garlands"
               width={683}
               height={1024}
-              priority
+              preload
               className="h-auto w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-maroon-900/40 to-transparent" />

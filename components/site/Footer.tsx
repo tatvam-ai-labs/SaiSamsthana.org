@@ -17,7 +17,7 @@ export function Footer() {
     <footer className="relative mt-24 bg-maroon-900 text-cream-100/80">
       <TempleBorder patternId="temple-trim-footer" className="text-gold-500/70" />
 
-      <div className="mx-auto max-w-7xl px-5 pb-10 pt-16 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-12">
           {/* Brand */}
           <div className="lg:col-span-4">
@@ -51,9 +51,9 @@ export function Footer() {
 
           {/* Explore */}
           <div className="lg:col-span-2">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
               Explore
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-3 text-sm">
               {exploreLinks.map((l) => (
                 <li key={l.href}>
@@ -71,14 +71,14 @@ export function Footer() {
 
           {/* Seva */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
               Our Seva
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-3 text-sm">
               {services.map((s) => (
                 <li key={s.slug}>
                   <Link
-                    href={`/#seva`}
+                    href="/#seva"
                     className="inline-flex items-center gap-2 text-cream-100/75 transition-colors hover:text-gold-300"
                   >
                     <LotusMark className="h-3 w-5 text-gold-500/80" />
@@ -88,9 +88,9 @@ export function Footer() {
               ))}
             </ul>
 
-            <h3 className="mt-8 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
+            <h2 className="mt-8 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
               <Clock className="h-4 w-4" /> Aarti Timings
-            </h3>
+            </h2>
             <ul className="mt-4 space-y-1.5 text-[0.82rem]">
               {aartiTimings.map((a) => (
                 <li key={a.name} className="flex justify-between gap-4 text-cream-100/70">
@@ -103,9 +103,9 @@ export function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-3">
-            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] !text-gold-300">
               Reach Us
-            </h3>
+            </h2>
             <ul className="mt-5 space-y-4 text-sm">
               <li className="flex items-start gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-saffron-300" />
@@ -139,11 +139,11 @@ export function Footer() {
               Terms &amp; Conditions
             </Link>
             <span className="text-white/20">|</span>
-            <Link href="/refund-policy" className="hover:text-gold-300">
+            <Link href="/refund-policy#privacy" className="hover:text-gold-300">
               Privacy Policy
             </Link>
             <span className="text-white/20">|</span>
-            <Link href="/refund-policy" className="hover:text-gold-300">
+            <Link href="/refund-policy#donations" className="hover:text-gold-300">
               Refunds Policy
             </Link>
           </div>
