@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shirdi Sai Samsthana website
 
-## Getting Started
+Next.js site (App Router, npm, Node 20.9 or later; the Docker image uses Node 24).
 
-First, run the development server:
+## Local development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run dev` needs no settings. A production-mode run does need `SITE_URL`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start        # with SITE_URL=http://localhost:3000 in .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`next start` prints a warning about `output: standalone`. It still works for a local check; the
+Docker image runs the standalone server.
 
-## Learn More
+To take the settings from Strongroom instead, use a **Development** token only, never a
+staging or production one. Copy `.env.example` to `.env.vault` (git-ignored, and not read by
+Next.js itself), put the token in it, then:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+node --env-file=.env.vault vendor/vault-loader/bin/vault-run.cjs -- npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Settings
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The hosting panel has **exactly two rows**, for every environment, both run-time only:
 
-## Deploy on Vercel
+```
+VAULT_URL=https://strongroom.taatvam.com
+VAULT_TOKEN=vlt_<env>_…
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Everything else comes from [Strongroom](https://strongroom.taatvam.com) when the container
+starts, and is kept in memory only.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Name | Where | Notes |
+| --- | --- | --- |
+| `SITE_URL` | Strongroom, required | Public address, `https://`, no path. Used for canonical links, `robots.txt` and the sitemap. `http://` is accepted only for localhost. |
+| `NODE_ENV`, `PORT`, `HOSTNAME`, `NEXT_TELEMETRY_DISABLED` | `Dockerfile` | The same everywhere. Do **not** add them to Strongroom: the image would win. |
+
+The server refuses to start when `SITE_URL` is missing or invalid. When a value changes in
+Strongroom the app restarts by itself within about 30 seconds; if the new value stops it from
+starting, it goes back to the previous values.
+
+**Adding a setting:** add it in Strongroom, read it on the server per request (after
+`await connection()`, or in a `force-dynamic` route), and add its name to `.env.example` and
+the table above. Do not use `NEXT_PUBLIC_*` names or read settings in `next.config.ts`: both
+are fixed at build time. If the browser needs a public value, pass it by name from a server
+component.
+
+## Docker
+
+The image builds with no arguments and no settings (it needs internet access for npm and
+Google Fonts):
+
+```bash
+docker build -t sai-samsthana .
+docker run --rm -p 3000:3000 -e VAULT_URL -e VAULT_TOKEN sai-samsthana    # DEV token
+docker run --rm -p 3000:3000 -e SITE_URL=http://localhost:3000 sai-samsthana    # no vault
+```
+
+Health check: `GET /api/health`. It answers 200 when the server is up.
+
+## Deploying (Coolify)
+
+Do staging first and test it. Only then production.
+
+1. Strongroom: create the project, and set `SITE_URL` in Development, Staging and Production.
+2. Strongroom: issue one token per deployment, labelled for example "sai-samsthana on coolify (prod)".
+3. Coolify, app: Build Pack **Dockerfile**, port **3000**, health check path `/api/health`.
+4. Coolify, Environment Variables: add `VAULT_URL` and `VAULT_TOKEN`, both with "Available at
+   Buildtime" **unticked**. Delete every other row. Leave Preview Deployments empty.
+   "Developer view" must show exactly two lines.
+5. Deploy. The log must show `vault-run: 1 variable(s) for <project> (<env>)`, without
+   "already set and kept". If that appears, a panel row or a Dockerfile `ENV` is overriding the vault.
+6. Strongroom, project, Deployments: the app shows "watching for changes". Add the address it
+   reads from to the environment's Server addresses.
+7. Revoke tokens that are no longer used.
+
+### One-off commands
+
+The site has no migrations, seeds or admin scripts. If one is added, run it in the container's
+terminal like this, so it gets the settings:
+
+```bash
+cd /app && node /app/vendor/vault-loader/bin/vault-run.cjs -- <command>
+```
+
+### Rollback
+
+Put the previous rows back in the hosting panel (this app had none), remove `VAULT_TOKEN`, set
+the previous build pack, and redeploy the previous commit.
+
+To keep this version but bypass Strongroom in an emergency, remove `VAULT_TOKEN` and set
+`SITE_URL` in the panel. Undo it afterwards.
+
+## Vault loader
+
+`vendor/vault-loader` is an unmodified copy of `packages/vault-loader` from
+`tatvam-ai-labs/strong-room` at commit `1c72304`. Do not edit it here; copy a newer version over it.

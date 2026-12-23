@@ -1,0 +1,25 @@
+# Settings never enter the image.
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+
+.git
+.gitignore
+.gitattributes
+.claude
+.vercel
+node_modules
+.next
+out
+build
+coverage
+*.log
+*.tsbuildinfo
+next-env.d.ts
+Dockerfile
+.dockerignore
+README.md
+AGENTS.md
+CLAUDE.md

@@ -19,14 +19,11 @@ export function Counter({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
-  const [value, setValue] = useState(0);
+  // Starts on the real number, so it is right before and without JavaScript.
+  const [value, setValue] = useState(to);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setValue(to);
-      return;
-    }
+    if (!inView || reduce) return;
     let raf = 0;
     let startTs = 0;
     const step = (ts: number) => {

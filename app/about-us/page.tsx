@@ -39,7 +39,7 @@ export default function AboutUsPage() {
       />
 
       {/* Intro — lead beside framed image + idol blockquote */}
-      <section className="bg-cream py-20 md:py-28">
+      <section className="overflow-hidden bg-cream py-20 md:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
           <Reveal direction="right" className="relative">
             <div className="ring-dotted-gold absolute -left-4 -top-4 h-40 w-40 rounded-3xl opacity-60" />

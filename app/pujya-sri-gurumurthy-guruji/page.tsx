@@ -45,14 +45,13 @@ export default function GurujiPage() {
               spin
             />
             <div className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-gradient-to-b from-saffron-100 to-cream-200 shadow-[0_40px_80px_-34px_rgba(58,15,17,0.55)]">
-              <div className="relative aspect-[4/5]">
+              <div className="relative aspect-[16/10]">
                 <Image
                   src={portraitOne.src}
                   alt={portraitOne.alt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-top"
-                  priority
+                  className="object-cover"
                 />
               </div>
             </div>
@@ -169,10 +168,11 @@ export default function GurujiPage() {
                     alt={g.alt}
                     fill
                     sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                    style={{ objectPosition: g.position }}
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-maroon-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <figcaption className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <div className="absolute inset-0 bg-gradient-to-t from-maroon-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
+                  <figcaption className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     <Sparkles className="h-4 w-4 text-gold-300" />
                     {g.alt}
                   </figcaption>
