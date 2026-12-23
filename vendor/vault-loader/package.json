@@ -1,0 +1,32 @@
+{
+  "name": "@strongroom/vault-loader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Load a project's environment variables from Strongroom at start-up. No dependencies.",
+  "license": "UNLICENSED",
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs"
+    }
+  },
+  "bin": {
+    "vault-run": "./bin/vault-run.cjs",
+    "vault-pull": "./bin/vault-pull.cjs",
+    "vault-github-env": "./bin/vault-github-env.cjs"
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "bin/",
+    "action.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

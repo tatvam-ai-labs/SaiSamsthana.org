@@ -189,14 +189,21 @@ export const gurujiPage = {
     "Since then, on each full-moon evening, Sai Baba’s devotees experience his divine darshan, seek answers to their troubles, and find fulfilment of their aspirations. Everyone can feel the splendid, brilliant reflection in Sai Baba’s eyes during Aarti. Through this Divine Sight, Shirdi Sai Baba answers all our prayers.",
   closingAuthor: "— Pujya Sri Gurumurthy Guruji",
   gallery: [
-    { src: "/images/guruji-g1.jpg", alt: "Pujya Sri Gurumurthy Guruji" },
-    { src: "/images/guruji-g2.jpg", alt: "Pujya Sri Gurumurthy Guruji" },
-    { src: "/images/guruji-g3.jpg", alt: "Pujya Sri Gurumurthy Guruji" },
-    { src: "/images/guruji-g4.jpg", alt: "Pujya Sri Gurumurthy Guruji" },
+    { src: "/images/guruji-g1.jpg", alt: "Pujya Sri Gurumurthy Guruji", position: "left" },
+    { src: "/images/guruji-g2.jpg", alt: "Pujya Sri Gurumurthy Guruji", position: "top" },
+    { src: "/images/guruji-g3.jpg", alt: "Pujya Sri Gurumurthy Guruji", position: "top" },
+    { src: "/images/guruji-g4.jpg", alt: "Pujya Sri Gurumurthy Guruji", position: "top" },
   ],
   portraits: [
-    { src: "/images/guruji-1.jpg", alt: "Pujya Sri Gurumurthy Guruji in devotion" },
-    { src: "/images/guruji-2.jpg", alt: "Pujya Sri Gurumurthy Guruji blessing devotees" },
+    // Both are paintings. The first is described from its own Kannada caption.
+    {
+      src: "/images/guruji-1.jpg",
+      alt: "Painting: the young Gurumurthy receives the blessings of Sri Thrayambaka Baba in the forest, 1995",
+    },
+    {
+      src: "/images/guruji-2.jpg",
+      alt: "Painting: Shirdi Sai Baba appears at the door of the young Gurumurthy",
+    },
   ],
 };
 

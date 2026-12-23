@@ -215,7 +215,7 @@ export default function DevelopmentalPlanPage() {
                     sizes="(max-width: 768px) 50vw, 20vw"
                     className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
                   />
-                  <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-maroon-900/80 via-transparent to-transparent p-3 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-maroon-900/80 via-transparent to-transparent p-3 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     {g.caption}
                   </figcaption>
                 </figure>

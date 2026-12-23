@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -14,7 +14,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { nav, site } from "@/lib/content";
+import { nav, site, type NavItem } from "@/lib/content";
+import { AboutMenu } from "@/components/site/AboutMenu";
 import { Om } from "@/components/decor/Ornaments";
 
 export function Header() {
@@ -22,6 +23,9 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -30,29 +34,52 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close mobile menu on route change & lock scroll while open.
-  useEffect(() => {
+  // Close the mobile menu when the page changes, including with Back.
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
+  // While the mobile menu is open: lock scrolling, keep focus inside, and close
+  // on Escape or when the window grows to the desktop layout, which hides it.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const opener = openerRef.current;
+    const desktop = window.matchMedia("(width >= 64rem)");
+    const onResize = () => desktop.matches && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Tab") return;
+      const items = drawerRef.current?.querySelectorAll<HTMLElement>("a, button");
+      if (!items?.length) return;
+      const edge = e.shiftKey ? items[0] : items[items.length - 1];
+      if (document.activeElement === edge) {
+        e.preventDefault();
+        (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+      }
+    };
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    desktop.addEventListener("change", onResize);
+    document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      desktop.removeEventListener("change", onResize);
+      document.removeEventListener("keydown", onKey);
+      opener?.focus({ preventScroll: true });
     };
   }, [open]);
 
-  const isActive = (href: string) => {
-    if (href === "/" || href.startsWith("/#")) return pathname === "/";
-    const path = href.split("#")[0];
-    return pathname.startsWith(path);
-  };
+  // Links to a section of the home page (/#faq) are never "the current page".
+  const isActive = (item: NavItem) =>
+    item.href === pathname || !!item.children?.some((c) => c.href === pathname);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Utility bar */}
       <div className="hidden bg-maroon-800 text-cream-100/90 md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-8 py-2 text-[0.78rem] lg:px-12">
+        <div className="mx-auto flex max-w-7xl items-center justify-between whitespace-nowrap px-8 py-2 text-[0.78rem] lg:px-12">
           <p className="flex items-center gap-2 font-script text-base text-gold-300">
             <Om className="text-base" /> Jai Sai Ram — Shraddha &amp; Saburi
           </p>
@@ -66,12 +93,12 @@ export function Header() {
             </a>
             <a
               href={`mailto:${site.email}`}
-              className="flex items-center gap-2 px-4 transition-colors hover:text-gold-300"
+              className="flex items-center gap-2 px-4 max-lg:border-r-0 max-lg:pr-0 transition-colors hover:text-gold-300"
             >
               <Mail className="h-3.5 w-3.5 text-gold-400" />
               <span>{site.email}</span>
             </a>
-            <span className="flex items-center gap-2 pl-4">
+            <span className="hidden items-center gap-2 pl-4 lg:flex">
               <UserRound className="h-3.5 w-3.5 text-gold-400" />
               <span className="text-cream-100/70">Managing Trustee:&nbsp;</span>
               <span>{site.trustee}</span>
@@ -98,7 +125,7 @@ export function Header() {
                 fill
                 sizes="56px"
                 className="rounded-full object-cover"
-                priority
+                loading="eager"
               />
             </span>
             <span className="flex flex-col leading-none">
@@ -112,40 +139,16 @@ export function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             {nav.map((item) =>
               item.children ? (
-                <div key={item.label} className="group/about relative">
-                  <button
-                    className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                      isActive(item.href)
-                        ? "text-saffron-600"
-                        : "text-maroon-800 hover:text-saffron-600"
-                    }`}
-                  >
-                    {item.label}
-                    <ChevronDown className="h-4 w-4 transition-transform duration-300 group-hover/about:rotate-180" />
-                  </button>
-                  <div className="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover/about:visible group-hover/about:opacity-100">
-                    <div className="overflow-hidden rounded-2xl border border-sand/60 bg-white p-2 shadow-[0_24px_50px_-24px_rgba(58,15,17,0.5)]">
-                      {item.children.map((c) => (
-                        <Link
-                          key={c.href}
-                          href={c.href}
-                          className="block rounded-xl px-4 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-saffron-50 hover:text-maroon-800"
-                        >
-                          {c.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <AboutMenu key={item.label} item={item} active={isActive(item)} />
               ) : (
                 <Link
                   key={item.label}
                   href={item.href}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    isActive(item.href)
+                    isActive(item)
                       ? "text-saffron-600"
                       : "text-maroon-800 hover:text-saffron-600"
                   }`}
@@ -166,6 +169,9 @@ export function Header() {
             </Link>
 
             <button
+              ref={openerRef}
+              type="button"
+              aria-expanded={open}
               onClick={() => setOpen(true)}
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-maroon-700/20 bg-white/70 text-maroon-800 backdrop-blur lg:hidden"
               aria-label="Open menu"
@@ -189,7 +195,15 @@ export function Header() {
               className="absolute inset-0 bg-maroon-900/50 backdrop-blur-sm"
               onClick={() => setOpen(false)}
             />
-            <motion.nav
+            <motion.div
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              // Any link closes it, also one to the page already open.
+              onClick={(e) => {
+                if ((e.target as Element).closest("a")) setOpen(false);
+              }}
               className="absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-cream shadow-2xl"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
@@ -199,6 +213,8 @@ export function Header() {
               <div className="flex items-center justify-between border-b border-sand/60 px-6 py-4">
                 <span className="font-display text-xl text-maroon-800">Sai Samsthana</span>
                 <button
+                  ref={closeRef}
+                  type="button"
                   onClick={() => setOpen(false)}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-maroon-800 shadow"
                   aria-label="Close menu"
@@ -207,11 +223,13 @@ export function Header() {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-4 py-4">
+              <nav aria-label="Main" className="flex-1 overflow-y-auto px-4 py-4">
                 {nav.map((item) =>
                   item.children ? (
                     <div key={item.label} className="border-b border-sand/50">
                       <button
+                        type="button"
+                        aria-expanded={aboutOpen}
                         onClick={() => setAboutOpen((v) => !v)}
                         className="flex w-full items-center justify-between px-3 py-3.5 text-left text-base font-semibold text-maroon-800"
                       >
@@ -255,7 +273,7 @@ export function Header() {
                     </Link>
                   )
                 )}
-              </div>
+              </nav>
 
               <div className="border-t border-sand/60 px-6 py-5">
                 <Link
@@ -277,7 +295,7 @@ export function Header() {
                   <Mail className="h-4 w-4 text-saffron-600" /> {site.email}
                 </a>
               </div>
-            </motion.nav>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

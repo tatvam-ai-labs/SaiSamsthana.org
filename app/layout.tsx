@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Fraunces, Plus_Jakarta_Sans, Dancing_Script } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { BackToTop } from "@/components/site/BackToTop";
+import { MotionPreferences } from "@/components/site/MotionPreferences";
+import { siteUrl } from "@/lib/site-url";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -23,8 +26,8 @@ const script = Dancing_Script({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://saisamsthana.org"),
+// Everything except the site address, which is only known at run time.
+const metadata: Metadata = {
   title: {
     default: "Shirdi Sai Samsthana — Shraddha & Saburi",
     template: "%s | Shirdi Sai Samsthana",
@@ -43,14 +46,30 @@ export const metadata: Metadata = {
     icon: "/images/baba-icon.png",
     apple: "/images/baba-icon.png",
   },
+  // Title and description are left out so each page shares its own.
   openGraph: {
-    title: "Shirdi Sai Samsthana — Shraddha & Saburi",
-    description:
-      "A spiritual movement rooted in the grace of Shirdi Sai Baba. Build 108 temples, serve Nithya Annadhana, and empower the underprivileged.",
+    siteName: "Shirdi Sai Samsthana",
+    images: [
+      {
+        url: "/images/hero-idol.jpg",
+        width: 683,
+        height: 1024,
+        alt: "The 7-feet white marble idol of Shri Shirdi Sai Baba, adorned with garlands",
+      },
+    ],
     type: "website",
     locale: "en_IN",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection(); // per request, so the address is never baked in at build
+  return {
+    ...metadata,
+    metadataBase: siteUrl(),
+    alternates: { canonical: "./" }, // each page's own path
+  };
+}
 
 export default function RootLayout({
   children,
@@ -58,13 +77,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${display.variable} ${sans.variable} ${script.variable} antialiased`}
     >
       <body className="flex min-h-screen flex-col bg-cream">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <BackToTop />
+        <MotionPreferences>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <BackToTop />
+        </MotionPreferences>
       </body>
     </html>
   );

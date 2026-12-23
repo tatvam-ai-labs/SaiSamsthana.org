@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
 
@@ -9,14 +9,15 @@ export function FaqAccordion({
 }: {
   items: { q: string; a: string }[];
 }) {
+  const id = useId();
   const [open, setOpen] = useState<number | null>(0);
 
   return (
     <div className="space-y-4">
       {items.map((item, i) => {
         const isOpen = open === i;
-        const panelId = `faq-panel-${i}`;
-        const buttonId = `faq-btn-${i}`;
+        const panelId = `${id}-panel-${i}`;
+        const buttonId = `${id}-btn-${i}`;
         return (
           <div
             key={item.q}
@@ -29,7 +30,7 @@ export function FaqAccordion({
               onClick={() => setOpen(isOpen ? null : i)}
               className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
               aria-expanded={isOpen}
-              aria-controls={panelId}
+              aria-controls={isOpen ? panelId : undefined}
             >
               <span
                 className={`font-display text-lg ${

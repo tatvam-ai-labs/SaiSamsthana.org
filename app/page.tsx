@@ -9,11 +9,11 @@ import { FaqAccordion } from "@/components/site/FaqAccordion";
 import { LotusDivider, LotusMark, MandalaRing, Om } from "@/components/decor/Ornaments";
 import {
   aartiTimings,
+  devPlan,
   faqs,
   founder,
   home,
   services,
-  site,
   stats,
 } from "@/lib/content";
 
@@ -54,7 +54,7 @@ export default function HomePage() {
       </section>
 
       {/* Seva — over parallax mountains */}
-      <section id="seva" className="relative scroll-mt-24 overflow-hidden py-20 md:py-28">
+      <section id="seva" className="relative overflow-hidden py-20 md:py-28">
         <div className="absolute inset-0 -z-10">
           <Image
             src="/images/parallax-mountains.jpg"
@@ -169,13 +169,7 @@ export default function HomePage() {
             subtitle="Every plate served and every blessing shared is a prayer fulfilled."
           />
           <StaggerGroup className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-            {[
-              { src: "/images/gallery-1.jpg", caption: "Baba’s Darshan" },
-              { src: "/images/gallery-2.jpg", caption: "Nithya Annadhana" },
-              { src: "/images/gallery-3.jpg", caption: "Feed the Hungry" },
-              { src: "/images/gallery-4.jpg", caption: "Sai Devotees" },
-              { src: "/images/gallery-5.jpg", caption: "Annadhana Every Day" },
-            ].map((g, i) => (
+            {devPlan.gallery.map((g, i) => (
               <StaggerItem
                 key={g.src}
                 className={i === 0 ? "col-span-2 md:col-span-1" : ""}
@@ -188,7 +182,7 @@ export default function HomePage() {
                     sizes="(max-width: 768px) 50vw, 20vw"
                     className="object-cover object-top transition-transform duration-700 group-hover:scale-110"
                   />
-                  <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-maroon-900/80 via-transparent to-transparent p-3 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-maroon-900/80 via-transparent to-transparent p-3 text-sm font-medium text-cream-100 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     {g.caption}
                   </figcaption>
                 </figure>
@@ -217,7 +211,7 @@ export default function HomePage() {
                     <Clock className="h-4 w-4 text-saffron-500" />
                     {a.name}
                   </span>
-                  <span className="font-semibold text-saffron-600">{a.time}</span>
+                  <span className="whitespace-nowrap font-semibold text-saffron-600">{a.time}</span>
                 </div>
               ))}
             </div>
@@ -257,7 +251,7 @@ export default function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-24 bg-cream-100 py-20 md:py-28">
+      <section id="faq" className="bg-cream-100 py-20 md:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
           <div className="lg:col-span-5">
             <SectionHeading

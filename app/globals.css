@@ -18,7 +18,7 @@
   --color-saffron-300: #f1a85c;
   --color-saffron-400: #ed8e34;
   --color-saffron-500: #e0700f;
-  --color-saffron-600: #c25a0d;
+  --color-saffron-600: #b2520b;
   --color-saffron-700: #9e470d;
 
   /* Maroon — temple depth */
@@ -41,7 +41,7 @@
   /* Ink */
   --color-ink: #2b211b;
   --color-ink-soft: #6f6055;
-  --color-ink-faint: #9a8d80;
+  --color-ink-faint: #766c62;
 
   /* Fonts */
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
@@ -80,8 +80,11 @@
 /*  Base                                                               */
 /* ------------------------------------------------------------------ */
 :root {
-  --header-h: 7.5rem;
+  /* Height of the fixed header, so #links land just below it. */
+  --header-h: 4.5rem;
 }
+@media (width >= 40rem) { :root { --header-h: 5rem; } }
+@media (width >= 48rem) { :root { --header-h: 7.5rem; } }
 
 * {
   border-color: color-mix(in oklab, var(--color-sand) 70%, transparent);
@@ -89,7 +92,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: var(--header-h);
   -webkit-text-size-adjust: 100%;
 }
 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   ArrowRight,
   Check,
@@ -85,7 +84,7 @@ export default function DonatePage() {
                   <p className="relative mt-6 font-display text-4xl font-semibold leading-none text-gradient-saffron">
                     {cause.amount}
                   </p>
-                  <p className="relative mt-1.5 text-sm font-semibold uppercase tracking-wide text-gold-600">
+                  <p className="relative mt-1.5 text-sm font-semibold uppercase tracking-wide text-saffron-700">
                     {cause.unit}
                   </p>
 

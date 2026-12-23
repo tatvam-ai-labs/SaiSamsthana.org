@@ -1,0 +1,19 @@
+name: Load secrets from Strongroom
+description: >
+  Fetch a project's variables from Strongroom, decrypt them on the runner, mask
+  them in the log, and expose them to later steps as environment variables.
+inputs:
+  vault-url:
+    description: The Strongroom address, e.g. https://vault.example.com
+    required: true
+  vault-token:
+    description: A project token. Store it as an encrypted repository or environment secret.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VAULT_URL: ${{ inputs.vault-url }}
+        VAULT_TOKEN: ${{ inputs.vault-token }}
+      run: node "${{ github.action_path }}/bin/vault-github-env.cjs"
