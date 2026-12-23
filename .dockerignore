@@ -1,0 +1,16 @@
+.git
+.claude
+.env
+.env.*
+!.env.example
+node_modules
+.next
+out
+coverage
+docs
+*.md
+!vendor/**/*.md
+*.pem
+npm-debug.log*
+Dockerfile
+.dockerignore

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans, Dancing_Script } from "next/font/google";
+import { connection } from "next/server";
 import "./globals.css";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { BackToTop } from "@/components/site/BackToTop";
+import { readSiteUrl } from "@/lib/settings.mjs";
 
 const display = Fraunces({
   subsets: ["latin"],
@@ -23,8 +25,7 @@ const script = Dancing_Script({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://saisamsthana.org"),
+const metadata: Metadata = {
   title: {
     default: "Shirdi Sai Samsthana — Shraddha & Saburi",
     template: "%s | Shirdi Sai Samsthana",
@@ -51,6 +52,13 @@ export const metadata: Metadata = {
     locale: "en_IN",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection(); // read the address per request, not at build
+  const { url } = readSiteUrl();
+  // "./" is the address of the page being shown.
+  return url ? { ...metadata, metadataBase: url, alternates: { canonical: "./" } } : metadata;
+}
 
 export default function RootLayout({
   children,
